@@ -1,34 +1,50 @@
-import { useGLTF } from "@react-three/drei";
-import { useEffect, useRef } from "react";
-import * as THREE from "three";
+import { useGLTF } from '@react-three/drei'
+import { useEffect, useRef } from 'react'
+import * as THREE from 'three'
 
-export default function Car({ color }) {
-  const { scene } = useGLTF("/models/2024_subaru_brz_ts.glb");
-  const group = useRef();
+const BODY_KEYWORDS = ['body', 'paint', 'car']
 
+export default function Car({ bodyColor }) {
+  const { scene } = useGLTF('/models/2024_subaru_brz_ts.glb')
+  const bodyMaterials = useRef(new Set())
+
+  // Run ONCE: find + clone body materials
   useEffect(() => {
-    // 1️⃣ Normalize scale based on bounding box
-    const box = new THREE.Box3().setFromObject(scene);
-    const size = box.getSize(new THREE.Vector3());
-    const maxAxis = Math.max(size.x, size.y, size.z);
-
-    const scale = 2 / maxAxis; // normalize car size
-    scene.scale.setScalar(scale);
-
-    // 2️⃣ Center the model
-    box.setFromObject(scene);
-    const center = box.getCenter(new THREE.Vector3());
-    scene.position.sub(center);
-
-    // 3️⃣ Apply color safely
     scene.traverse((child) => {
-      if (child.isMesh && child.material) {
-        child.material = child.material.clone();
-        child.material.color.set(color);
-        child.material.needsUpdate = true;
-      }
-    });
-  }, [scene, color]);
+      if (!child.isMesh) return
 
-  return <primitive ref={group} object={scene} />;
+      const mat = child.material
+      if (!mat || !mat.isMeshStandardMaterial) return
+
+      const name = mat.name?.toLowerCase() || ''
+
+      const isBody =
+        BODY_KEYWORDS.some(k => name.includes(k)) &&
+        !mat.transparent &&
+        mat.opacity === 1
+
+      if (isBody) {
+        const cloned = mat.clone()
+        child.material = cloned
+        bodyMaterials.current.add(cloned)
+      }
+
+      // Keep tail lamps + emissive parts stable
+      if (mat.emissiveIntensity > 0) {
+        mat.emissiveIntensity = 0.15
+      }
+    })
+  }, [scene])
+
+  // Apply body color ONLY to cloned body materials
+  useEffect(() => {
+    bodyMaterials.current.forEach((mat) => {
+      mat.color.set(new THREE.Color(bodyColor))
+      mat.metalness = 0.6
+      mat.roughness = 0.4
+      mat.needsUpdate = true
+    })
+  }, [bodyColor])
+
+  return <primitive object={scene} />
 }

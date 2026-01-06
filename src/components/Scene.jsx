@@ -1,45 +1,38 @@
-import { Environment, OrbitControls } from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
-import Car from "./Car";
+import {
+    Bounds,
+    ContactShadows,
+    Environment,
+    OrbitControls
+} from '@react-three/drei'
+import { Canvas } from '@react-three/fiber'
+import Car from './Car'
 
-export default function Scene({ color }) {
-  const controlsRef = useRef();
-
-  useEffect(() => {
-    if (controlsRef.current) {
-      controlsRef.current.target.set(0, 0.6, 0);
-      controlsRef.current.update();
-    }
-  }, []);
-
+export default function Scene({ bodyColor }) {
   return (
     <Canvas
-      camera={{ position: [4, 2.5, 6], fov: 45 }}
-      shadows
+      camera={{ fov: 2 }}
+      gl={{ physicallyCorrectLights: true }}
     >
-      <ambientLight intensity={0.6} />
-      <directionalLight
-        position={[5, 10, 5]}
-        intensity={1.2}
-        castShadow
-      />
+      <Environment preset="studio" />
 
-      {/* Car centered at origin */}
-      <group position={[0, 0, 0]}>
-        <Car color={color} />
-      </group>
+      <Bounds fit clip margin={1.2}>
+        <Car bodyColor={bodyColor} />
+      </Bounds>
+
+      <ContactShadows
+        position={[0, -0.8, 0]}
+        opacity={0.35}
+        scale={10}
+        blur={2}
+        far={5}
+      />
 
       <OrbitControls
-        ref={controlsRef}
+        makeDefault
         enablePan={false}
-        minDistance={3}
-        maxDistance={9}
-        minPolarAngle={Math.PI / 4}
-        maxPolarAngle={Math.PI / 2}
+        minDistance={1.5}
+        maxDistance={12}
       />
-
-      <Environment preset="studio" />
     </Canvas>
-  );
+  )
 }
