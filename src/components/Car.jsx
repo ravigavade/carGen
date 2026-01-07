@@ -1,14 +1,17 @@
-import { useGLTF } from '@react-three/drei'
-import { useEffect, useRef } from 'react'
-import * as THREE from 'three'
+import { useGLTF } from '@react-three/drei';
+import { useEffect, useRef } from 'react';
+import Wing from './Wing';
+// import AeroKit from "./brzAero";
+import AeroKit from "./AeroKit";
+
+
 
 const BODY_KEYWORDS = ['body', 'paint', 'car']
 
-export default function Car({ bodyColor }) {
+export default function Car({ bodyColor, wing, aero }) {
   const { scene } = useGLTF('/models/2024_subaru_brz_ts.glb')
   const bodyMaterials = useRef(new Set())
 
-  // Run ONCE: find + clone body materials
   useEffect(() => {
     scene.traverse((child) => {
       if (!child.isMesh) return
@@ -29,22 +32,27 @@ export default function Car({ bodyColor }) {
         bodyMaterials.current.add(cloned)
       }
 
-      // Keep tail lamps + emissive parts stable
+      // Tail lights stay stable
       if (mat.emissiveIntensity > 0) {
         mat.emissiveIntensity = 0.15
       }
     })
   }, [scene])
 
-  // Apply body color ONLY to cloned body materials
   useEffect(() => {
     bodyMaterials.current.forEach((mat) => {
-      mat.color.set(new THREE.Color(bodyColor))
+      mat.color.set(bodyColor)
       mat.metalness = 0.6
       mat.roughness = 0.4
       mat.needsUpdate = true
     })
   }, [bodyColor])
 
-  return <primitive object={scene} />
+  return (
+    <group>
+      <primitive object={scene} />
+      <Wing type={wing} />
+       <AeroKit enabled={aero} />
+    </group>
+  )
 }

@@ -2,10 +2,10 @@ import { Bounds, ContactShadows, Environment, OrbitControls } from '@react-three
 import { Canvas } from '@react-three/fiber'
 import Car from './Car'
 
-export default function Scene({ bodyColor }) {
+export default function Scene({ bodyColor, wing, aero }) {
   return (
     <Canvas
-      camera={{ fov: 2 }}
+      camera={{ fov: 1.5 }}
       gl={{
         physicallyCorrectLights: true,
         toneMappingExposure: 1.0,
@@ -15,7 +15,8 @@ export default function Scene({ bodyColor }) {
 
       {/* Keep Bounds, but don't let it refit randomly */}
       <Bounds fit clip margin={1.2} observe={false}>
-        <Car bodyColor={bodyColor} />
+        <Car bodyColor={bodyColor} wing={wing} aero={aero} />
+
       </Bounds>
 
       <ContactShadows
