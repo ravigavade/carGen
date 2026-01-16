@@ -1,22 +1,22 @@
-import { Bounds, ContactShadows, Environment, OrbitControls } from '@react-three/drei'
-import { Canvas } from '@react-three/fiber'
-import Car from './Car'
+import { Bounds, ContactShadows, Environment, OrbitControls } from "@react-three/drei";
+import { Canvas } from "@react-three/fiber";
+import { Suspense } from "react";
+import Car from "./Car";
 
-export default function Scene({ bodyColor, wing, aero }) {
+export default function Scene({ car, bodyColor, wing, aero }) {
   return (
-    <Canvas
-      camera={{ fov: 1.5 }}
-      gl={{
-        physicallyCorrectLights: true,
-        toneMappingExposure: 1.0,
-      }}
-    >
+    <Canvas camera={{ fov: 25 }}>
       <Environment preset="studio" intensity={0.9} />
 
-      {/* Keep Bounds, but don't let it refit randomly */}
       <Bounds fit clip margin={1.2} observe={false}>
-        <Car bodyColor={bodyColor} wing={wing} aero={aero} />
-
+        <Suspense fallback={null}>
+          <Car
+            car={car}
+            bodyColor={bodyColor}
+            wing={wing}
+            aero={aero}
+          />
+        </Suspense>
       </Bounds>
 
       <ContactShadows
@@ -24,10 +24,9 @@ export default function Scene({ bodyColor, wing, aero }) {
         opacity={0.35}
         scale={10}
         blur={2}
-        far={5}
       />
 
-      <OrbitControls makeDefault enablePan={false} minDistance={1.5} maxDistance={12} />
+      <OrbitControls makeDefault enablePan={false} />
     </Canvas>
-  )
+  );
 }

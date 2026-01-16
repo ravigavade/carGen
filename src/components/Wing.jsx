@@ -1,24 +1,16 @@
 import { useGLTF } from "@react-three/drei";
 
-export default function Wing({ type }) {
-  const models = {
-    // gt: "/models/bigWing.glb",
-    gt: "/models/bigWing1.glb",
+export default function Wing({ config }) {
+  if (!config || !config.model) return null; // 🔒 HARD GUARD
 
-    ducktail: "/models/universal_spoiler_1.glb",
-    stock: "/models/universal_spoiler_2.glb",
-  };
-
-  if (!type) return null;
-
-  const { scene } = useGLTF(models[type]);
+  const { scene } = useGLTF(config.model);
 
   return (
     <primitive
       object={scene}
-      position={[0, 0.012, -0.018]} // BRZ trunk position
-      rotation={[0, 0, 0]}
-      scale={0.01}
+      position={config.position}
+      rotation={config.rotation}
+      scale={config.scale}
     />
   );
 }

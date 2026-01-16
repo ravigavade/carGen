@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "./App.css";
 import Scene from "./components/Scene";
+import { CARS } from "./config/cars";
 
 const COLORS = {
   Blue: "#1e4cff",
@@ -10,22 +11,33 @@ const COLORS = {
 };
 
 export default function App() {
+  const [carKey, setCarKey] = useState("brz");
   const [bodyColor, setBodyColor] = useState(COLORS.Blue);
   const [wing, setWing] = useState(null);
   const [aero, setAero] = useState(false);
 
-  const WINGS = {
-    None: null,
-    GT: "gt",
-    Ducktail: "ducktail",
-    Stock: "stock",
-  };
+  const car = CARS[carKey];
 
   return (
     <>
-      <Scene bodyColor={bodyColor} wing={wing} aero={aero} />
+      <Scene car={car} bodyColor={bodyColor} wing={wing} aero={aero} />
 
       <div className="ui">
+        <h3>Car</h3>
+        {Object.entries(CARS).map(([key, c]) => (
+          <button
+            key={key}
+            onClick={() => {
+              setCarKey(key);
+              setWing(null);
+              setAero(false);
+            }}
+            className={carKey === key ? "active" : ""}
+          >
+            {c.name}
+          </button>
+        ))}
+
         <h3>Body Color</h3>
         {Object.entries(COLORS).map(([name, value]) => (
           <button
@@ -36,16 +48,20 @@ export default function App() {
             {name}
           </button>
         ))}
+
         <h3>Wing</h3>
-        {Object.entries(WINGS).map(([name, value]) => (
-          <button
-            key={name}
-            onClick={() => setWing(value)}
-            className={wing === value ? "active" : ""}
-          >
-            {name}
-          </button>
-        ))}
+        <button onClick={() => setWing(null)}>None</button>
+        {car.accessories?.wing &&
+          Object.keys(car.accessories.wing).map((w) => (
+            <button
+              key={w}
+              onClick={() => setWing(w)}
+              className={wing === w ? "active" : ""}
+            >
+              {w}
+            </button>
+          ))}
+
         <h3>Aero Kit</h3>
         <button
           onClick={() => setAero(false)}
@@ -54,7 +70,11 @@ export default function App() {
           Stock
         </button>
 
-        <button onClick={() => setAero(true)} className={aero ? "active" : ""}>
+        <button
+          onClick={() => setAero(true)}
+          disabled={!car.accessories?.aero}
+          className={aero ? "active" : ""}
+        >
           Aero
         </button>
       </div>
